@@ -23,26 +23,26 @@
             <p v-if="errors.middle_name" class="text-red-500 text-sm mt-1">{{ errors.middle_name }}</p>
           </div>
           <div>
-            <InputText v-model="last_name" type="text" placeholder="Last Name" class="w-full text-xs"  />
+            <InputText v-model="last_name" type="text" placeholder="Last Name" class="w-full text-xs" />
             <p v-if="errors.last_name" class="text-red-500 text-sm mt-1">{{ errors.last_name }}</p>
           </div>
-             <div>
-          <InputText v-model="email" type="email" placeholder="Email" class="w-full text-xs" />
-          <p v-if="errors.email" class="text-red-500 text-sm mt-1">{{ errors.email }}</p>
+          <div>
+            <InputText v-model="email" type="email" placeholder="Email" class="w-full text-xs" />
+            <p v-if="errors.email" class="text-red-500 text-sm mt-1">{{ errors.email }}</p>
+          </div>
+
+          <div>
+            <InputText v-model="phone_number" type="tel" placeholder="Phone Number" class="w-full text-xs" />
+            <p v-if="errors.phone_number" class="text-red-500 text-sm mt-1">{{ errors.phone_number }}</p>
+          </div>
+
+          <div>
+            <InputText v-model="password" type="password" placeholder="Password" class="w-full text-xs" />
+            <p v-if="errors.password" class="text-red-500 text-sm mt-1">{{ errors.password }}</p>
+          </div>
         </div>
 
-        <div>
-          <InputText v-model="phone_number" type="tel" placeholder="Phone Number" class="w-full text-xs" />
-          <p v-if="errors.phone_number" class="text-red-500 text-sm mt-1">{{ errors.phone_number }}</p>
-        </div>
 
-        <div>
-          <InputText v-model="password" type="password" placeholder="Password" class="w-full text-xs" />
-          <p v-if="errors.password" class="text-red-500 text-sm mt-1">{{ errors.password }}</p>
-        </div>
-        </div>
-
-     
 
         <Button type="submit" label="Register" icon="pi pi-user-plus" :loading="isSubmitting" class="w-full" />
       </form>
@@ -61,6 +61,8 @@ import { useRouter } from "vue-router"
 import { useForm, useField } from "vee-validate"
 import * as yup from "yup"
 import InputText from 'primevue/inputtext';
+import useNotify from '~/composables/useNotify'
+const { showToast } = useNotify()
 
 definePageMeta({
   layout: "guest",
@@ -107,22 +109,39 @@ const onSubmit = handleSubmit(async (values) => {
           middle_name: values.middle_name,
           last_name: values.last_name,
           phone_number: values.phone_number,
-          role: "user",
+          role: "librarian",
           avatar_url: null,
         },
       },
     })
 
     if (error) {
-      alert(error.message)
+      console.error("Registration error:", error.message)
+      showToast({
+        severity: 'error',
+        summary: 'Registration Failed',
+        detail: error.message,
+        life: 3000,
+      })
       return
     }
 
-    alert("Registration successful! Please check your email for verification.")
+    showToast({
+      severity: 'success',
+      summary: 'Registration Successful',
+      detail: 'Registration successful! Please check your email for verification',
+      life: 3000,
+    })
+
     router.push("/auth/login")
   } catch (err) {
     console.error("Unexpected error:", err)
-    alert("Something went wrong, please try again.")
+    showToast({
+      severity: 'error',
+      summary: 'Registration Failed',
+      detail: err.message,
+      life: 3000,
+    })
   }
 })
 </script>

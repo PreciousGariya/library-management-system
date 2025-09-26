@@ -1,46 +1,33 @@
 export default defineNuxtRouteMiddleware((to, from) => {
   const { user } = useAuth();
+  const excludedRoutes = ["/", "/new"];
+  const studentRoles = ["student", "user"];
 
-  const excludedRoutes = ['/', '/new'];
+  // Skip middleware for excluded routes
+  if (excludedRoutes.includes(to.path)) return;
 
-  if (excludedRoutes.includes(to.path)) {
-    return;
+  // 1. Not logged in
+  if (!user || Object.keys(user).length === 0) {
+    if (to.path.startsWith("/auth")) return; // allow auth pages
+    return navigateTo("/auth/login");       // redirect otherwise
   }
 
+  const role = user?.role || "user";
+  console.log("to.path", to.path, "role", role);
 
-  // 1. If not logged in
-  if (Object.keys(user).length === 0) {
-    // Prevent access to protected [user] routes
-    if (to.path.startsWith('/auth')) {
-      // Allow access to login/register
-      return;
-    } else if (to.path.startsWith(`/${to.params.user || ''}`)) {
-      // Redirect to login if trying to access user-specific route
-      return navigateTo('/auth/login');
-    }
-  } else {
-    // 2. If logged in
-    // Prevent access to /auth routes
-    if (to.path.startsWith('/auth')) {
-      if (user.role === 'admin') {
-        return navigateTo('/admin');
-      }
-      return navigateTo('/');
-    }
-
-    // 3. Handle [user] dynamic route as role-based access
-    const role = user?.role || 'user';
-
-    if (to.params.user && to.params.user !== role) {
-      // Redirect to proper role route if they try to access another role's route
-      return navigateTo(`/${role}`);
-    }
-
-    // 4. Handle admin routes
-    if (to.path.startsWith('/admin') && role !== 'admin') {
-      return navigateTo('/');
-    }
+  // 2. Logged-in users: redirect /auth pages
+  if (to.path.startsWith("/auth")) {
+    return navigateTo(studentRoles.includes(role) ? "/student" : "/admin");
   }
 
-  console.log('User is logged in:', user);
+  // 3. Role-based route access
+  if (to.path.startsWith("/admin") && studentRoles.includes(role)) {
+    return navigateTo("/student");
+  }
+
+  if (to.path.startsWith("/student") && !studentRoles.includes(role)) {
+    return navigateTo("/admin");
+  }
+
+  console.log("User is logged in:", user);
 });
